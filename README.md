@@ -1,4 +1,5 @@
 # BIMM143 
 My classwork from [BIMM 143 at UC San Diego](https://avr003-avr.github.io/BIMM-143-/)
 
-name:[CLASS05](CLASS05/Class05.html)
+name:[CLASS05](Class05/CLASS05.html)
+
