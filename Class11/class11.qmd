@@ -1,0 +1,246 @@
+---
+title: "Class 11"
+author: "Alexis Rodriguez TSN:200047717" 
+format: pdf
+editor: visual
+---
+
+##Background
+
+-HIV_PR_MONOMR -HIV_PR_DIMER -My find-a-gene protein sequence
+
+Here we analyze the resulting models and make some diagnostic plots that inform on model reliability
+
+##1.HIV_PR MONOMER
+
+```{r}
+pdb_files <-list.files(path="HIV_monomer_94b5b_0",full.name=T,pattern="*.pdb")
+```
+
+```{r}
+library(bio3d)
+pdbs <- pdbaln(pdb_files, fit=TRUE, exefile ="msa")
+
+```
+
+##RMSD Calculate the RMSD of all the models to each other (i.e pairwise RMSD)
+
+```{r}
+rd <-rmsd( pdbs,fit=T)
+```
+
+```{r}
+range(rd)
+```
+
+and make a heatmap diaplay
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+
+```
+
+##RMSF Calculate RMSF- how far apart each amaino acid id across all 5 Alphafold models
+
+```{r}
+rf<-rmsf(pdbs$xyz)
+plot.bio3d(rf)
+
+```
+
+##Residue Conservation
+
+Read the AF MSA
+
+```{r}
+aln_file<- list.files(path = "HIV_monomer_94b5b_0",pattern = "a3m$",full.names = TRUE)
+aln <-read.fasta(aln_file[1], to.upper=TRUE)
+```
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+plot(sim,typ="h")
+```
+
+```{r}
+con<-consensus(aln,cutoff = 0.9)
+con$seq
+```
+
+For final visualization of these functionally important sites we can map this conservation score to the Occupancy column of a PDB file for viewing in molecular viewer programs such as Mol\*, PyMol, VDM, chimera ect.
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(sim[1:99], m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="m1_conserv.pdb")
+```
+
+##AF scores(pLDD and PAE score plots)
+
+The pLDD scores are stored in the PDB models "B-factor"COL in a separate JSON file in the results in the directory. we can use either :
+
+```{r}
+pdb <- read.pdb("1hsg")
+plotb3(pdbs$b[1,], typ="l", lwd=2, sse=pdb)
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+```
+
+```{r}
+plot(m1.pdb$atom$b[m1.pdb$calpha],typ="h")
+```
+
+##2.HIV_PR dimer
+
+```{r}
+results_dir <- "HIV_Dimer_23119" 
+```
+
+```{r}
+pdb_files_Dimer<- list.files(path=results_dir,
+                        pattern="*.pdb",
+                        full.names = TRUE)
+
+basename(pdb_files_Dimer)
+```
+
+##RMSD
+
+```{r}
+pdbs_Dimer <- pdbaln(pdb_files_Dimer, fit=TRUE, exefile="msa")
+```
+
+```{r}
+rdDimer <-rmsd(pdbs_Dimer, fit=T)
+
+range(rdDimer)
+```
+
+```{r}
+library(pheatmap)
+
+colnames(rdDimer) <- paste0("m",1:5)
+rownames(rdDimer) <- paste0("m",1:5)
+pheatmap(rdDimer)
+```
+
+##RMSF
+
+```{r}
+rfD<-rmsf(pdbs_Dimer$xyz)
+plot.bio3d(rfD)
+```
+
+## Residue Conservation
+
+```{r}
+aln_file<- list.files(path = "HIV_Dimer_23119",pattern = "a3m$",full.names = TRUE)
+aln <-read.fasta(aln_file[1], to.upper=TRUE)
+```
+
+```{r}
+dim(aln$ali)
+```
+
+```{r}
+sim<-conserv(aln)
+```
+
+```{r}
+pdb <- read.pdb2("1hsg")
+```
+
+```{r}
+plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
+       ylab="Conservation Score")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+```
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+
+occ <- vec2resno((sim[1:99] + sim[1:99]) / 2,
+                 m1.pdb$atom$resno)
+
+
+write.pdb(m1.pdb, o=occ, file="m1_conserv.pdb")
+
+head(sim, 132)
+
+```
+```{r}
+length(c(sim[1:99], sim[1:99]))
+length(unique(m1.pdb$atom$resno))
+length(m1.pdb$atom$resno)
+```
+```{r}
+ls()
+
+```
+
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+
+resno <- m1.pdb$atom$resno
+
+cat("Length of sim:", length(sim), "\n")
+cat("Number of consecutive residues:", length(rle(resno)$values), "\n")
+cat("Number of atoms:", length(resno), "\n")
+```
+
+```{r}
+length(rle(resno)$values)
+```
+
+
+##AF scores(pLDD and PAE score plots)
+
+```{r}
+pdb<-read.pdb("1hsg")
+pdbs_plot_dimer<-plotb3(pdbs_Dimer$b[1,], typ="l", lwd=2, sse=pdb)
+points(pdbs_Dimer$b[2,], typ="l", col="red")
+points(pdbs_Dimer$b[3,], typ="l", col="blue")
+points(pdbs_Dimer$b[4,], typ="l", col="darkgreen")
+points(pdbs_Dimer$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+
+
+```
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
+       ylab="Conservation Score")
+```
+
+##3.Find Gene Project
+```{r}
+pdb_files <-list.files(path="HIV_monomer_94b5b_0",full.name=T,pattern="*.pdb")
+```
+```
+
+##RMSD
+
+##RMSF
+
+##Residue Conservation
+
+##AF scores(pLDD and PAE score plots)
