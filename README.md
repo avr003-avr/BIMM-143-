@@ -7,7 +7,7 @@ name:[CLASS05](Class05/CLASS05.md)
 
 name:[CLASS06](CLASS06/Class06.md)
 
-name:[CLASS07](Class07/Class07.md)
+name:[CLASS07](class07/class07.md)
 
 name:[CLASS08](Class08/class08.md)
 
