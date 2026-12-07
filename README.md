@@ -5,7 +5,7 @@ name:[CLASS04](Class04/class04.html)
 
 name:[CLASS05](Class05/CLASS05.md)
 
-name:[CLASS06](Class06/Class06.md)
+name:[CLASS06](CLASS06/Class06.md)
 
 name:[CLASS07](Class07/Class07.md)
 
